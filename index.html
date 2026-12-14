@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notion Uhr &amp; Datum Widget</title>
+  <style>
+    :root {
+      /* Tag-Modus (System Light) – passend zum hellen Notion-Hintergrund */
+      --bg-color: #ffffff;
+      --card-bg: #f7f6f3;
+      --text-primary: #37352f;
+      --text-secondary: #787774;
+      --border-color: rgba(55, 53, 47, 0.09);
+      --accent: #e16259;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        /* Nacht-Modus (System Dark) – passend zum dunklen Notion-Hintergrund */
+        --bg-color: #191919;
+        --card-bg: #202020;
+        --text-primary: rgba(255, 255, 255, 0.9);
+        --text-secondary: rgba(255, 255, 255, 0.55);
+        --border-color: rgba(255, 255, 255, 0.08);
+        --accent: #ff7369;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-color);
+      color: var(--text-primary);
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.35s ease, color 0.35s ease;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .widget {
+      width: 100%;
+      max-width: 420px;
+      padding: 1.5rem 2rem;
+      margin: 0.5rem;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      text-align: center;
+      transition: background-color 0.35s ease, border-color 0.35s ease;
+    }
+
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 0.5rem;
+    }
+
+    .time {
+      font-size: clamp(2.4rem, 10vw, 3.75rem);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .seconds {
+      font-size: 0.45em;
+      font-weight: 500;
+      color: var(--accent);
+      margin-left: 0.15em;
+    }
+
+    .date {
+      margin-top: 0.55rem;
+      font-size: clamp(0.95rem, 3.5vw, 1.1rem);
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <main class="widget" aria-live="polite">
+    <div class="mode-badge" id="modeBadge">☀️ Tag</div>
+    <div class="time" id="clock">
+      <span id="hm">--:--</span><span class="seconds" id="sec">--</span>
+    </div>
+    <div class="date" id="date">Lade Datum…</div>
+  </main>
+
+  <script>
+    const hmEl = document.getElementById("hm");
+    const secEl = document.getElementById("sec");
+    const dateEl = document.getElementById("date");
+    const modeBadgeEl = document.getElementById("modeBadge");
+
+    const dateFormatter = new Intl.DateTimeFormat("de-DE", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+
+    function pad(num) {
+      return String(num).padStart(2, "0");
+    }
+
+    function updateClock() {
+      const now = new Date();
+      hmEl.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      secEl.textContent = `:${pad(now.getSeconds())}`;
+      dateEl.textContent = dateFormatter.format(now);
+    }
+
+    const darkScheme = window.matchMedia("(prefers-color-scheme: dark)");
+
+    function updateThemeBadge(e) {
+      modeBadgeEl.textContent = e.matches ? "🌙 Nacht" : "☀️ Tag";
+    }
+
+    updateClock();
+    updateThemeBadge(darkScheme);
+    setInterval(updateClock, 1000);
+    darkScheme.addEventListener("change", updateThemeBadge);
+  </script>
+</body>
+</html>
